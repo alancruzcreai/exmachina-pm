@@ -466,12 +466,6 @@ select.mini-input{color-scheme:light}
 .empty{padding:30px 20px;text-align:center;color:var(--text-faint);font-size:12.5px}
 .empty .emoji{font-size:22px;display:block;margin-bottom:8px;opacity:.6}
 
-.consolidado{padding:4px 0}
-.cons-item{padding:11px 16px;border-bottom:1px solid var(--border-soft)}
-.cons-item:last-child{border-bottom:none}
-.cons-name{display:flex;align-items:center;gap:8px;font-weight:600;font-size:12.5px;margin-bottom:3px}
-.cons-name .d{width:8px;height:8px;border-radius:3px}
-.cons-note{font-size:12px;color:var(--text-dim);line-height:1.5}
 
 /* ===================== MODAL ===================== */
 .overlay{position:fixed;inset:0;z-index:100;background:rgba(24,23,16,.45);backdrop-filter:blur(4px);display:grid;place-items:center;animation:fadeIn .2s;padding:20px}
@@ -574,6 +568,41 @@ select.mini-input{color-scheme:light}
 .completed-log-item .cl-title{flex:1;font-size:13px;font-weight:600;text-decoration:line-through;color:var(--text-dim)}
 .completed-log-item .cl-date{font-family:var(--mono);font-size:10.5px;color:var(--text-faint);white-space:nowrap}
 
+/* ---- panel rápido del Roadmap (Notas / Tareas / To Dos) ---- */
+.top-grid{display:grid;grid-template-columns:1fr 1.15fr 1.3fr;gap:14px;margin-bottom:22px;align-items:start}
+@media(max-width:1100px){.top-grid{grid-template-columns:1fr}}
+.card.compact .card-head{padding:12px 14px 8px}
+.card.compact .card-head h2{font-size:13.5px}
+.card.compact .add-task-row{padding:9px 12px}
+.card.compact .task-item{padding:7px 12px}
+.compact-scroll{max-height:198px;overflow-y:auto}
+.notes-area.compact{min-height:120px;max-height:198px;font-size:12.5px;border:none;border-top:1px solid var(--border-soft);border-radius:0;background:transparent}
+.notes-area.compact:focus{background:var(--bg-2)}
+
+/* ---- to do por usuario ---- */
+.todo-cols{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border-soft)}
+.todo-col{padding:9px 10px;min-width:0}
+.todo-col+.todo-col{border-left:1px solid var(--border-soft)}
+.todo-head{display:flex;align-items:center;gap:7px;font-weight:600;font-size:12px;padding:1px 3px 8px}
+.todo-head .count{margin-left:auto}
+.av-mini{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:8.5px;font-weight:600;flex-shrink:0}
+.todo-list{display:flex;flex-direction:column;gap:1px;max-height:132px;overflow-y:auto}
+.todo-item{display:flex;align-items:center;gap:7px;padding:4px;border-radius:7px;font-size:12.5px}
+.todo-item:hover{background:rgba(32,31,25,.03)}
+.todo-item .task-check{width:15px;height:15px;border-radius:5px;margin:0}
+.todo-item .task-check.on{background:var(--st-completo);border-color:var(--st-completo);color:#fff}
+.todo-item .task-check svg{width:9px;height:9px}
+.todo-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.todo-item.done .todo-text{text-decoration:line-through;color:var(--text-faint)}
+.todo-del{color:var(--text-faint);opacity:0;transition:.14s;flex-shrink:0;display:grid;place-items:center}
+.todo-item:hover .todo-del{opacity:1}
+.todo-del:hover{color:var(--st-detenido)}
+.todo-del svg{width:13px;height:13px}
+.todo-add{display:flex;gap:5px;padding-top:8px}
+.todo-add input{flex:1;min-width:0;background:var(--bg-2);border:1px solid var(--border-soft);border-radius:7px;padding:5px 8px;font-size:12px}
+.todo-add input:focus{outline:none;border-color:var(--accent-text)}
+.todo-add .btn{padding:4px 9px}
+
 /* ---- tipo de tarea: Pago ---- */
 .type-toggle{display:flex;gap:6px}
 .type-toggle button{
@@ -614,7 +643,21 @@ const STATUS={
 const TASK_TYPE_LABEL={task:"Tarea",payment:"Pago"};
 const PAYMENT_COLOR="#8a5c06";
 
-const PALETTE=["#4AA8E0","#37B36B","#F2789F","#A78BFA","#22C2D6","#FF8A5C","#E0C341","#8B9DF2","#D97AE8","#5BD1A0","#FF6B6B","#56C2FF"];
+/* Paleta de proyectos: hues claramente distinguibles entre sí — nunca dos tonos
+   del mismo color (azul, naranja, esmeralda, coral, violeta, mostaza, fucsia, café). */
+const PALETTE=["#2563eb","#e8710a","#0f9d58","#e5484d","#7c3aed","#b58900","#d6409f","#795548"];
+/* Migración: colores de la paleta anterior (varios azules parecidos) → nuevos.
+   Mapeados por afinidad de tono para que cada proyecto conserve su identidad. */
+const COLOR_REMAP={
+  "#4AA8E0":"#2563eb", // azul claro → azul
+  "#37B36B":"#0f9d58", // verde → esmeralda
+  "#22C2D6":"#e5484d", // cyan (≈azul) → rojo coral
+  "#FF8A5C":"#e8710a", // durazno → naranja
+  "#E0C341":"#b58900", // amarillo pálido → mostaza
+  "#8B9DF2":"#7c3aed", // periwinkle (≈azul) → violeta
+  "#D97AE8":"#d6409f", // lila → fucsia
+  "#F2789F":"#d6409f","#A78BFA":"#7c3aed","#5BD1A0":"#0f9d58","#FF6B6B":"#e5484d","#56C2FF":"#2563eb"
+};
 
 const STORE="exmachina-pm-v1";
 const META_STORE="exmachina-pm-v1-meta";
@@ -661,14 +704,14 @@ function seed(){
   }));
   return {
     projects:[
-      {id:"p_caliber",name:"Caliber",type:"tool",color:"#4AA8E0",createdAt:Date.now()-9e8,archived:false,archivedAt:null,
+      {id:"p_caliber",name:"Caliber",type:"tool",color:"#2563eb",createdAt:Date.now()-9e8,archived:false,archivedAt:null,
        notes:"Herramienta web. Se entregó dashboard, implementación en curso.",
        stages:mk("tool",{
          "Contacto inicial":"completo","Discovery":"completo","One-pager":"completo","Prompting y diseño":"completo",
          "Presentación v1":"completo","Pago post v1":"completo","Implementación":"encurso",
          "Mantenimiento y pagos":"pendiente","Feedback":"pendiente","Post-mortem y teamback":"pendiente"
        },{"Implementación":"2026-06-15","Mantenimiento y pagos":"2026-07-01"})},
-      {id:"p_wfpc",name:"Wedding Films Punta Cana",type:"branding",color:"#37B36B",createdAt:Date.now()-8e8,archived:false,archivedAt:null,
+      {id:"p_wfpc",name:"Wedding Films Punta Cana",type:"branding",color:"#0f9d58",createdAt:Date.now()-8e8,archived:false,archivedAt:null,
        notes:"Rebranding. Cliente confirmará brochure a finales de junio. En espera de fotos para mandar firmas. Feedback enviado, respuesta pendiente.",
        stages:mk("branding",{
          "Contacto inicial":"completo","Discovery":"completo","Brief":"completo","Concepto rector":"completo",
@@ -681,15 +724,20 @@ function seed(){
     ],
     generalNotes:"",
     pipeline:[],
+    todos:{kyra:[],alan:[]},
     nextColor:2,
     ui:{collapsed:false,view:"roadmap",activeProjectId:null,calMonth:5,calYear:2026}
   };
 }
 // rellena campos nuevos en datos guardados por versiones anteriores de la app
 function migrateState(){
-  S.projects.forEach(p=>{if(p.archived===undefined)p.archived=false;if(p.archivedAt===undefined)p.archivedAt=null;});
+  S.projects.forEach(p=>{if(p.archived===undefined)p.archived=false;if(p.archivedAt===undefined)p.archivedAt=null;
+    const c=(p.color||"").toUpperCase();if(COLOR_REMAP[c])p.color=COLOR_REMAP[c];});
   S.standaloneTasks.forEach(t=>{if(t.type===undefined)t.type="task";if(t.completedAt===undefined)t.completedAt=t.done?todayStr():null;});
   if(!S.pipeline)S.pipeline=[];
+  if(!S.todos)S.todos={};
+  if(!S.todos.kyra)S.todos.kyra=[];
+  if(!S.todos.alan)S.todos.alan=[];
 }
 function load(){
   remoteUpdatedAt=loadMeta();
@@ -832,10 +880,22 @@ function eventsByDate(){
    ===================================================================== */
 let drawerOpen=false;
 
+let lastViewKey="";
 function render(){
+  // el scroll vive en .view (body tiene overflow:hidden). Preservarlo entre
+  // re-renders de la MISMA vista (guardar notas, status, fechas…); al cambiar
+  // de vista sí se empieza desde arriba.
+  const viewKey=S.ui.view+":"+(S.ui.activeProjectId||"");
+  const prevView=$(".view");
+  const prevScroll=prevView&&viewKey===lastViewKey?prevView.scrollTop:0;
+  const prevDrawerEl=$(".drawer-scroll");
+  const prevDrawerScroll=prevDrawerEl?prevDrawerEl.scrollTop:0;
   $("#app").innerHTML=sidebarHTML()+mainHTML();
-  if(drawerOpen)renderDrawer();
+  // restaurar SIN animación (la .view tiene scroll-behavior:smooth)
+  const nv=$(".view");if(nv&&prevScroll)nv.scrollTo({top:prevScroll,behavior:"instant"});
+  if(drawerOpen){renderDrawer();const nd=$(".drawer-scroll");if(nd&&prevDrawerScroll)nd.scrollTo({top:prevDrawerScroll,behavior:"instant"});}
   setSyncState(syncState);
+  lastViewKey=viewKey;
 }
 function rerender(){render();}
 
@@ -926,7 +986,26 @@ function roadmapHTML(){
   const overall=activeProjects.length?Math.round(overallDone/activeProjects.length):0;
   const upcoming7=gatherUpcoming({withinDays:7});
 
-  return `<div class="card">
+  return `<div class="top-grid">
+    <div class="card compact">
+      <div class="card-head"><h2>Notas generales</h2></div>
+      <textarea class="notes-area compact" data-field="generalNotes" placeholder="Prioridades, recordatorios del equipo, pendientes globales…">${esc(S.generalNotes)}</textarea>
+    </div>
+    <div class="card compact">
+      <div class="card-head"><h2>Tareas próximas</h2><span class="eyebrow">7 días</span><span class="count">${upcoming7.length}</span></div>
+      <div class="compact-scroll">${upcomingListHTML(upcoming7)}</div>
+      ${addTaskRowHTML("rm")}
+    </div>
+    <div class="card compact">
+      <div class="card-head"><h2>To Do · equipo</h2><span class="eyebrow">interno</span></div>
+      <div class="todo-cols">
+        ${todoColHTML("kyra","Kyra","KN","#37B36B","#06210f")}
+        ${todoColHTML("alan","Alan","AL","var(--accent)","var(--accent-ink)")}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
     <div class="card-head"><h2>Proyectos activos</h2><span class="count">${activeProjects.length}</span>
       <div class="topbar-spacer"></div>
       <span class="eyebrow">Avance global ${overall}%</span>
@@ -936,31 +1015,26 @@ function roadmapHTML(){
       <tbody>${rows}</tbody></table>`:emptyState("📋","Sin proyectos","Crea tu primer proyecto para verlo aquí.")}
   </div>
 
-  <div class="two-col">
-    <div class="card">
-      <div class="card-head"><h2>Notas generales</h2></div>
-      <div style="padding:0 20px 18px">
-        <textarea class="notes-area" data-field="generalNotes" placeholder="Notas internas de ExMachina: prioridades, recordatorios del equipo, pendientes globales…">${esc(S.generalNotes)}</textarea>
-      </div>
-      <div class="card-head" style="padding-top:4px"><h2 style="font-size:13px;color:var(--text-dim)">Consolidado de proyectos</h2><span class="eyebrow" style="margin-left:auto">auto</span></div>
-      <div class="consolidado">
-        ${activeProjects.filter(p=>p.notes&&p.notes.trim()).map(p=>`<div class="cons-item">
-          <div class="cons-name"><span class="d" style="background:${p.color}"></span>${esc(p.name)}</div>
-          <div class="cons-note">${esc(p.notes)}</div></div>`).join("")||'<div class="empty">Las notas de cada proyecto aparecerán aquí.</div>'}
-      </div>
-    </div>
+  <div class="card section-gap">
+    <div class="card-head"><h2>En puerta</h2><span class="count">${S.pipeline.length}</span>
+      <button class="btn btn-ghost btn-sm" style="margin-left:auto" data-act="add-puerta">${I.plus}</button></div>
+    ${puertaHTML()}
+  </div>`;
+}
 
-    <div>
-      <div class="card">
-        <div class="card-head"><h2>Tareas próximas</h2><span class="eyebrow">próx. 7 días</span><span class="count">${upcoming7.length}</span></div>
-        ${upcomingListHTML(upcoming7)}
-        ${addTaskRowHTML("rm")}
-      </div>
-      <div class="card section-gap">
-        <div class="card-head"><h2>En puerta</h2><span class="count">${S.pipeline.length}</span>
-          <button class="btn btn-ghost btn-sm" style="margin-left:auto" data-act="add-puerta">${I.plus}</button></div>
-        ${puertaHTML()}
-      </div>
+function todoColHTML(person,label,initials,bg,fg){
+  const items=[...(S.todos[person]||[])].sort((a,b)=>(a.done?1:0)-(b.done?1:0)); // completadas al fondo
+  const list=items.map(it=>`<div class="todo-item ${it.done?"done":""}">
+      <button class="task-check ${it.done?"on":""}" data-act="toggle-todo" data-person="${person}" data-id="${it.id}" aria-label="${it.done?"Reabrir":"Completar"} tarea">${it.done?I.check:""}</button>
+      <span class="todo-text" title="${esc(it.text)}">${esc(it.text)}</span>
+      <button class="todo-del" data-act="del-todo" data-person="${person}" data-id="${it.id}" aria-label="Eliminar tarea de ${label}">${I.trash}</button>
+    </div>`).join("");
+  return `<div class="todo-col">
+    <div class="todo-head"><span class="av-mini" style="background:${bg};color:${fg}">${initials}</span>${label}<span class="count">${items.filter(i=>!i.done).length}</span></div>
+    <div class="todo-list">${list||'<div class="hint" style="padding:4px 3px">Sin pendientes</div>'}</div>
+    <div class="todo-add">
+      <input id="todo-input-${person}" placeholder="Nueva tarea…" data-enter="add-todo" data-person="${person}" aria-label="Nueva tarea para ${label}">
+      <button class="btn btn-primary btn-sm" data-act="add-todo" data-person="${person}" aria-label="Agregar tarea para ${label}">${I.plus}</button>
     </div>
   </div>`;
 }
@@ -1309,6 +1383,15 @@ function createProject(name,type){
   toast("Proyecto creado · "+name.trim());
 }
 
+function addTodo(person){
+  const inp=$(`#todo-input-${person}`);
+  const text=(inp?inp.value:"").trim();
+  if(!text){toast("Escribe una tarea");return;}
+  (S.todos[person]=S.todos[person]||[]).push({id:uid(),text,done:false});
+  save();rerender();
+  const el=$(`#todo-input-${person}`);if(el)el.focus();
+}
+
 function addTask(scope){
   const title=$(`#nt-title-${scope}`).value.trim();
   if(!title){toast("Escribe un título");return;}
@@ -1406,12 +1489,21 @@ document.addEventListener("click",e=>{
     case "del-attach":{const p=projectById(pid),s=p.stages.find(x=>x.id===sid);s.attachment=null;save();rerender();break;}
 
     case "add-task":addTask(t.dataset.scope);break;
+    case "add-todo":addTodo(t.dataset.person);break;
+    case "toggle-todo":{const it=(S.todos[t.dataset.person]||[]).find(x=>x.id===id);if(it){it.done=!it.done;save();rerender();}break;}
+    case "del-todo":{const arr=S.todos[t.dataset.person]||[];const idx=arr.findIndex(x=>x.id===id);if(idx<0)break;const it=arr[idx];arr.splice(idx,1);save();rerender();toast("Tarea eliminada",()=>{arr.splice(idx,0,it);save();rerender();});break;}
     case "complete-task":{const tk=S.standaloneTasks.find(x=>x.id===id);if(tk){tk.done=true;tk.completedAt=todayStr();save();rerender();toast("Tarea completada",()=>{tk.done=false;tk.completedAt=null;save();rerender();});}break;}
     case "del-task":{const idx=S.standaloneTasks.findIndex(x=>x.id===id);const tk=S.standaloneTasks[idx];if(!tk)break;S.standaloneTasks.splice(idx,1);save();rerender();toast("Tarea eliminada",()=>{S.standaloneTasks.splice(idx,0,tk);save();rerender();});break;}
     case "del-task-modal":{const idx=S.standaloneTasks.findIndex(x=>x.id===id);const tk=S.standaloneTasks[idx];closeModal();if(!tk)break;S.standaloneTasks.splice(idx,1);save();rerender();toast("Tarea eliminada",()=>{S.standaloneTasks.splice(idx,0,tk);save();rerender();});break;}
 
     case "add-puerta":S.pipeline.push({id:uid(),name:"",notes:""});save();rerender();setTimeout(()=>{const el=document.querySelector('[data-pz] .puerta-name');},10);break;
-    case "del-puerta":{const idx=S.pipeline.findIndex(x=>x.id===id);const x=S.pipeline[idx];if(!x)break;S.pipeline.splice(idx,1);save();rerender();toast("Prospecto eliminado",()=>{S.pipeline.splice(idx,0,x);save();rerender();});break;}
+    case "del-puerta":{
+      const idx=S.pipeline.findIndex(x=>x.id===id);const x=S.pipeline[idx];if(!x)break;
+      const label=(x.name||"").trim()?`"${x.name.trim()}"`:"este elemento";
+      if(!confirm(`¿Eliminar ${label}?`))break;
+      S.pipeline.splice(idx,1);save();rerender();toast("Elemento eliminado");
+      break;
+    }
 
     case "cal-prev":{let{calMonth:m,calYear:y}=S.ui;m--;if(m<0){m=11;y--;}S.ui.calMonth=m;S.ui.calYear=y;save();rerender();break;}
     case "cal-next":{let{calMonth:m,calYear:y}=S.ui;m++;if(m>11){m=0;y++;}S.ui.calMonth=m;S.ui.calYear=y;save();rerender();break;}
@@ -1461,6 +1553,7 @@ document.addEventListener("change",e=>{
 /* Enter en input de nueva tarea */
 document.addEventListener("keydown",e=>{
   if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.enter==="add-task"){addTask(e.target.dataset.scope);}
+  if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.enter==="add-todo"){addTodo(e.target.dataset.person);}
   if(e.key==="Escape"){closeModal();closeStatusMenu();if(drawerOpen)closeDrawer();}
 });
 window.addEventListener("resize",closeStatusMenu);
