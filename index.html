@@ -441,7 +441,8 @@ input,textarea,select{font-family:inherit;color:inherit}
 .task-meta{font-family:var(--mono);font-size:10.5px;color:var(--text-faint);margin-top:3px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .task-meta .overdue{color:var(--st-detenido)}
 .task-meta .soon{color:var(--st-encurso)}
-.task-del{color:var(--text-faint);opacity:0;transition:.14s;align-self:center}
+.task-del{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--text-faint);opacity:0;transition:.14s;align-self:center;flex-shrink:0}
+.task-del svg{width:14px;height:14px}
 .task-item:hover .task-del{opacity:1}
 .task-del:hover{color:var(--st-detenido)}
 
@@ -459,9 +460,10 @@ select.mini-input{color-scheme:light}
 .puerta-name:focus{outline:none}
 .puerta-note{font-size:11.5px;color:var(--text-dim);background:transparent;border:none;width:100%;padding:2px 0 0;resize:none;font-family:inherit}
 .puerta-note:focus{outline:none}
-.puerta-del{color:var(--text-faint);opacity:.55;transition:.14s;flex-shrink:0}
+.puerta-del{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--text-faint);opacity:.7;transition:.14s;flex-shrink:0}
+.puerta-del svg{width:14px;height:14px}
 .puerta-item:hover .puerta-del{opacity:1}
-.puerta-del:hover{color:var(--st-detenido)}
+.puerta-del:hover{background:rgba(194,58,58,.1);color:var(--st-detenido)}
 
 .empty{padding:30px 20px;text-align:center;color:var(--text-faint);font-size:12.5px}
 .empty .emoji{font-size:22px;display:block;margin-bottom:8px;opacity:.6}
@@ -586,15 +588,15 @@ select.mini-input{color-scheme:light}
 .todo-head{display:flex;align-items:center;gap:7px;font-weight:600;font-size:12px;padding:1px 3px 8px}
 .todo-head .count{margin-left:auto}
 .av-mini{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:8.5px;font-weight:600;flex-shrink:0}
-.todo-list{display:flex;flex-direction:column;gap:1px;max-height:132px;overflow-y:auto}
-.todo-item{display:flex;align-items:center;gap:7px;padding:4px;border-radius:7px;font-size:12.5px}
+.todo-list{display:flex;flex-direction:column;gap:1px;max-height:176px;overflow-y:auto}
+.todo-item{display:flex;align-items:flex-start;gap:7px;padding:4px;border-radius:7px;font-size:12.5px}
 .todo-item:hover{background:rgba(32,31,25,.03)}
-.todo-item .task-check{width:15px;height:15px;border-radius:5px;margin:0}
+.todo-item .task-check{width:15px;height:15px;border-radius:5px;margin:2px 0 0}
 .todo-item .task-check.on{background:var(--st-completo);border-color:var(--st-completo);color:#fff}
 .todo-item .task-check svg{width:9px;height:9px}
-.todo-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.todo-text{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
 .todo-item.done .todo-text{text-decoration:line-through;color:var(--text-faint)}
-.todo-del{color:var(--text-faint);opacity:0;transition:.14s;flex-shrink:0;display:grid;place-items:center}
+.todo-del{color:var(--text-faint);opacity:0;transition:.14s;flex-shrink:0;display:grid;place-items:center;margin-top:2px}
 .todo-item:hover .todo-del{opacity:1}
 .todo-del:hover{color:var(--st-detenido)}
 .todo-del svg{width:13px;height:13px}
@@ -1026,7 +1028,7 @@ function todoColHTML(person,label,initials,bg,fg){
   const items=[...(S.todos[person]||[])].sort((a,b)=>(a.done?1:0)-(b.done?1:0)); // completadas al fondo
   const list=items.map(it=>`<div class="todo-item ${it.done?"done":""}">
       <button class="task-check ${it.done?"on":""}" data-act="toggle-todo" data-person="${person}" data-id="${it.id}" aria-label="${it.done?"Reabrir":"Completar"} tarea">${it.done?I.check:""}</button>
-      <span class="todo-text" title="${esc(it.text)}">${esc(it.text)}</span>
+      <span class="todo-text">${esc(it.text)}</span>
       <button class="todo-del" data-act="del-todo" data-person="${person}" data-id="${it.id}" aria-label="Eliminar tarea de ${label}">${I.trash}</button>
     </div>`).join("");
   return `<div class="todo-col">
